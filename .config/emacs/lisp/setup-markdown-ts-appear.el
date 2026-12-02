@@ -49,6 +49,22 @@
   (with-eval-after-load 'markdown-ts-appear-diagram
     (setq markdown-ts-appear-diagram-size 'window)
     (setopt markdown-ts-appear-diagram-renderers
-            `(("mermaid" . ,#'my-render-mmdr)))))
+            `(("mermaid" . ,#'my-render-mmdr))))
+  (with-eval-after-load 'markdown-ts-appear-table
+    (defun my/markdown-ts-appear-table--enforce-font (display)
+      "Keep `markdown-ts-appear-table' font metrics ahead of inline faces."
+      (save-match-data
+        (let* ((fam (face-attribute 'markdown-ts-appear-table :family nil 'default))
+               (ht (face-attribute 'markdown-ts-appear-table :height nil nil))
+               (spec (list :family fam :height (if (eq ht 'unspecified) 1.0 ht)))
+               (pos 0))
+          (while (string-match "[^\n]+" display pos)
+            (add-face-text-property (match-beginning 0) (match-end 0)
+                                    spec nil display)
+            (setq pos (match-end 0)))))
+      display)
+
+    (advice-add #'markdown-ts-appear-table--display-string :filter-return
+                #'my/markdown-ts-appear-table--enforce-font)))
 
 (provide 'setup-markdown-ts-appear)

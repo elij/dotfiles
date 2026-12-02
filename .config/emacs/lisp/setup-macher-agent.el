@@ -1,25 +1,49 @@
 ;; -*- lexical-binding: t; -*-
 
+(require 'cl-lib)
 (require 'setup-macher)
 
 (use-package macher-agent
   :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
-       :lisp-dir "packages/macher-agent"
-       :rev :newest)
+            :lisp-dir "packages/macher-agent"
+            :rev :newest)
   :after macher-configured
   :preface
   (defun my/macher-show-agent-window (buf)
     (when-let*
         ((buffer (get-buffer buf))
-         (window (display-buffer buffer '(display-buffer-below-selected
-                                          (window-height . 5)
-                                          (dedicated . t)))))
+         (target-win
+          (let ((ctx (or (macher-agent-resolve-context buffer)
+                         (macher-agent-resolve-context (current-buffer))
+                         (macher-agent-resolve-context nil)))
+                (fsm (and (fboundp 'macher-agent-get-active-fsm)
+                          (macher-agent-get-active-fsm))))
+            (or (cl-some
+                 (lambda (cand)
+                   (and (bufferp cand)
+                        (not (eq cand buffer))
+                        (get-buffer-window cand t)))
+                 (list (and (macher-agent-valid-context-p ctx)
+                            (macher-agent-context-origin-buffer ctx))
+                       (and (macher-agent-valid-context-p ctx)
+                            (plist-get (macher-agent-context-plugins ctx) :origin-buffer))
+                       (and (macher-agent-valid-context-p ctx)
+                            (macher-agent-context-owner-buffer ctx))
+                       (and fsm (fboundp 'gptel-fsm-info)
+                            (ignore-errors (plist-get (gptel-fsm-info fsm) :buffer)))
+                       (current-buffer)))
+                (selected-window))))
+         (window (with-selected-window target-win
+                   (display-buffer buffer '(display-buffer-below-selected
+                                            (window-height . 5)
+                                            (dedicated . t))))))
       (set-window-point window (with-current-buffer buffer (point-max)))))
 
   (defun my/macher-hide-agent-window (buf)
-    (when-let* ((win (get-buffer-window buf)))
-      (delete-window win)))
+    (when-let* ((win (get-buffer-window buf t)))
+      (when (window-deletable-p win)
+        (delete-window win))))
 
   :custom
   (macher-agent-skill-directories (list (expand-file-name "skills" user-emacs-directory)))
@@ -46,8 +70,8 @@
 (use-package macher-agent-wire
   :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
-       :lisp-dir "packages/macher-agent-wire"
-       :rev :newest)
+            :lisp-dir "packages/macher-agent-wire"
+            :rev :newest)
   :after macher-agent
   :config
   (macher-agent-wire-install))
@@ -55,8 +79,8 @@
 (use-package macher-agent-zero-mem
   :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
-       :lisp-dir "packages/macher-agent-zero-mem"
-       :rev :newest)
+            :lisp-dir "packages/macher-agent-zero-mem"
+            :rev :newest)
   :after macher-agent
   :config
   (macher-agent-zero-mem-install))
@@ -64,8 +88,8 @@
 (use-package macher-agent-sandbox
   :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
-       :lisp-dir "packages/macher-agent-sandbox"
-       :rev :newest)
+            :lisp-dir "packages/macher-agent-sandbox"
+            :rev :newest)
   :after macher-agent
   :config
   (macher-agent-sandbox-install))
@@ -73,8 +97,8 @@
 (use-package macher-agent-vfs
   :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
-       :lisp-dir "packages/macher-agent-vfs"
-       :rev :newest)
+            :lisp-dir "packages/macher-agent-vfs"
+            :rev :newest)
   :after (macher-agent macher-agent-sandbox)
   :config
   (macher-agent-vfs-install)
