@@ -1,10 +1,6 @@
-;; -*- lexical-binding: t; -*-
-
-(require 'cl-lib)
-(require 'setup-macher)
+;;; setup-macher-agent.el --- Macher-agent core and extensions -*- lexical-binding: t; -*-
 
 (use-package macher-agent
-  :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
             :lisp-dir "packages/macher-agent"
             :rev :newest)
@@ -19,7 +15,7 @@
                          (macher-agent-resolve-context nil)))
                 (fsm (and (fboundp 'macher-agent-get-active-fsm)
                           (macher-agent-get-active-fsm))))
-            (or (cl-some
+            (or (seq-some
                  (lambda (cand)
                    (and (bufferp cand)
                         (not (eq cand buffer))
@@ -54,7 +50,7 @@
    '((qwen-35b . 32768)
      (gemini-flash-latest . 1000000)
      (gemini-3.1-pro-preview . 1000000)
-     (gemini-flast-lite-last . 1000000)
+     (gemini-flash-lite-latest . 1000000)
      (nil . 2000000)))
   :config
   (macher-agent-install)
@@ -68,16 +64,16 @@
     (setq-default gptel-system-prompt default-prompt)))
 
 (use-package macher-agent-wire
-  :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
             :lisp-dir "packages/macher-agent-wire"
             :rev :newest)
   :after macher-agent
+  :custom
+  (macher-agent-wire-context-signal-enabled t)
   :config
   (macher-agent-wire-install))
 
 (use-package macher-agent-zero-mem
-  :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
             :lisp-dir "packages/macher-agent-zero-mem"
             :rev :newest)
@@ -86,22 +82,25 @@
   (macher-agent-zero-mem-install))
 
 (use-package macher-agent-sandbox
-  :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
             :lisp-dir "packages/macher-agent-sandbox"
             :rev :newest)
   :after macher-agent
+  :custom
+  (macher-agent-sandbox-ptc-only t)
   :config
   (macher-agent-sandbox-install))
 
 (use-package macher-agent-vfs
-  :ensure nil
   :vc (:url "https://github.com/elij/macher-agent"
             :lisp-dir "packages/macher-agent-vfs"
             :rev :newest)
   :after (macher-agent macher-agent-sandbox)
+  :custom
+  (macher-agent-vfs-elisp-shims-mode t)
   :config
   (macher-agent-vfs-install)
   (macher-agent-initialize-skills))
 
 (provide 'setup-macher-agent)
+;;; setup-macher-agent.el ends here

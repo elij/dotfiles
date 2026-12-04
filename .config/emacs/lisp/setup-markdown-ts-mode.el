@@ -1,10 +1,10 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-markdown-ts-mode.el --- Tree-sitter Markdown mode -*- lexical-binding: t; -*-
+
 (defalias 'markdown-mode #'markdown-ts-mode)
 
 (use-package markdown-ts-mode
-  :ensure nil
-  :mode ("\\.md\\'" . markdown-ts-mode)
   :defer t
+  :mode ("\\.md\\'" . markdown-ts-mode)
   :preface
   (defun my/pandoc-preprocess-mermaid (begin end output-buffer)
     (let ((input-text (buffer-substring-no-properties begin end)))
@@ -25,7 +25,7 @@
                  (buffer-string))))))
         (call-process-region (point-min) (point-max) "pandoc" nil output-buffer nil "-f" "markdown" "-t" "html"))))
 
-  (defun my/markdown-ts-convert-mermaid-override (orig-fun &rest args)
+  (defun my/markdown-ts-convert-mermaid-override (_orig-fun &rest args)
     "Intercept `markdown-ts-convert' to run custom `mmdr` + `pandoc` Elisp pipeline."
     (let* ((output-file (or (nth 1 args)
                             (read-file-name "Output file name: " nil nil nil
@@ -38,7 +38,7 @@
       (message "Successfully converted buffer to %s via Elisp preprocessor" output-file)))
 
   (defun my/markdown-ts-insert-structure-extended (orig-fun &optional char)
-    "Extend `markdown-ts-insert-structure` to add checkbox choices [x] and [X]."
+    "Extend `markdown-ts-insert-structure' to add checkbox choices [x] and [X]."
     (interactive
      (list (read-char "Structure [`]code [~]tilde [q]uote [d]ivider [t]able [x]box [X]box-checked:")))
     (pcase char
@@ -48,9 +48,9 @@
 
   :custom
   (url-mail-command 'browse-url)
-
   :config
   (advice-add 'markdown-ts-convert :around #'my/markdown-ts-convert-mermaid-override)
   (advice-add 'markdown-ts-insert-structure :around #'my/markdown-ts-insert-structure-extended))
 
 (provide 'setup-markdown-ts-mode)
+;;; setup-markdown-ts-mode.el ends here

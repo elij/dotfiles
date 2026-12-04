@@ -1,7 +1,7 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-magit.el --- Magit configuration -*- lexical-binding: t; -*-
 
 (use-package magit
-  :defer t
-  :after exec-path-from-shell)
+  :defer t)
 
 (provide 'setup-magit)
+;;; setup-magit.el ends here

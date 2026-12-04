@@ -1,8 +1,8 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-js.el --- JavaScript and JSON mode -*- lexical-binding: t; -*-
 
 (use-package js
   :defer t
-  :ensure nil
   :mode ("\\.json\\'" . js-json-mode))
 
 (provide 'setup-js)
+;;; setup-js.el ends here

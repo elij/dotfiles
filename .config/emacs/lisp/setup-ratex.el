@@ -1,8 +1,7 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-ratex.el --- RaTeX math previews -*- lexical-binding: t; -*-
 
 (use-package ratex
   :vc (:url "https://github.com/elij/ratex.el")
-  :after exec-path-from-shell
   :defer t
   :preface
   (defun my/ratex-setup-gptel ()
@@ -16,3 +15,4 @@
   (gptel-mode . my/ratex-setup-gptel))
 
 (provide 'setup-ratex)
+;;; setup-ratex.el ends here

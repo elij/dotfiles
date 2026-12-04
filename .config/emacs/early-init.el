@@ -1,4 +1,24 @@
-;;; early-init.el --- Early initialization -*- lexical-binding: t; -*-
+;;; early-init.el --- Early initialisation -*- lexical-binding: t; -*-
+
+;; Defer garbage collection and file-name handler regex matching during startup.
+(defvar my/saved-file-name-handler-alist file-name-handler-alist)
+(setq gc-cons-threshold most-positive-fixnum
+      gc-cons-percentage 0.6
+      file-name-handler-alist nil)
+
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq file-name-handler-alist
+                  (delete-dups
+                   (append file-name-handler-alist
+                           my/saved-file-name-handler-alist))
+                  gc-cons-threshold (* 16 1024 1024)
+                  gc-cons-percentage 0.1)))
+
+;; Use precompiled package autoloads instead of scanning elpa/ at every launch.
+(setq package-quickstart t
+      frame-inhibit-implied-resize t
+      read-process-output-max (* 1024 1024))
 
 (if (eq system-type 'android)
     (let ((termux-bin "/data/data/com.termux/files/usr/bin")
@@ -15,22 +35,24 @@
                 termux-lib))
       (add-to-list 'exec-path termux-bin))
 
-  (push '(menu-bar-lines . 0) default-frame-alist)
-  (push '(tool-bar-lines . 0) default-frame-alist)
-  (push '(vertical-scroll-bars . nil) default-frame-alist)
-
   (setq menu-bar-mode nil
         tool-bar-mode nil
-        scroll-bar-mode nil)
+        scroll-bar-mode nil
+        frame-background-mode 'dark)
 
-  (setq frame-background-mode 'dark)
+  (dolist (param '((menu-bar-lines . 0)
+                   (tool-bar-lines . 0)
+                   (vertical-scroll-bars . nil)
+                   (font . "Iosevka Fixed-13")
+                   (width . 200)
+                   (height . 60)))
+    (push param default-frame-alist))
 
-  (add-to-list 'default-frame-alist '(font . "Iosevka Fixed-13"))
-  (add-to-list 'default-frame-alist '(width . 200))
-  (add-to-list 'default-frame-alist '(height . 60))
-  (add-to-list 'initial-frame-alist '(width . 200))
-  (add-to-list 'initial-frame-alist '(height . 60))
+  (when (eq system-type 'darwin)
+    (dolist (param '((ns-transparent-titlebar . t)
+                     (alpha-background . 0.7)
+                     (ns-alpha-elements . (ns-alpha-all))))
+      (push param default-frame-alist))))
 
-  (add-to-list 'default-frame-alist '(ns-transparent-titlebar . t)))
-
+(provide 'early-init)
 ;;; early-init.el ends here

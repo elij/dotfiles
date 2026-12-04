@@ -7,13 +7,13 @@
     mac-app-util.url = "github:hraban/mac-app-util";
     emacs-overlay.url = "github:nix-community/emacs-overlay";
     lean4-nix.url = "github:lenianiva/lean4-nix";
-    nari-llama = {
-      url = "github:nari-labs/nari-llama.cpp";
+    llama-cpp = {
+      url = "github:ggml-org/llama.cpp";
       flake = false;
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-old, mac-app-util, emacs-overlay, lean4-nix, nari-llama }:
+  outputs = { self, nixpkgs, nixpkgs-old, mac-app-util, emacs-overlay, lean4-nix, llama-cpp }:
   let
     system = "aarch64-darwin";
       
@@ -57,30 +57,17 @@
       '';
     });
 
-nariLlama = (pkgs.llama-cpp.override {
-      metalSupport = true;
-      blasSupport = true;
+    llamaCpp = (pkgs.callPackage "${llama-cpp}/.devops/nix/package.nix" {
+      llamaVersion = llama-cpp.shortRev or "0.0.0";
+      useMetalKit = true;
+      useWebUi = false;
     }).overrideAttrs (oldAttrs: {
-      pname = "nari-llama-cpp";
-      version = "12431";
-      src = nari-llama;
-
-      patches = [ ];
-      postPatch = "";
-      npmDeps = null;
-
-      nativeBuildInputs = builtins.filter
-        (x: (x.pname or x.name or "") != "npm-config-hook")
-        (oldAttrs.nativeBuildInputs or [ ]);
-
-      preConfigure = ''
-        prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=${nari-llama.rev}"
+      webui = null;
+      preConfigure = (oldAttrs.preConfigure or "") + ''
+        prependToVar cmakeFlags "-DLLAMA_BUILD_COMMIT:STRING=${llama-cpp.rev}"
       '';
 
       cmakeFlags = (oldAttrs.cmakeFlags or [ ]) ++ [
-        "-DGGML_METAL=ON"
-        "-DGGML_METAL_EMBED_LIBRARY=ON"
-        "-DLLAMA_BUILD_UI=OFF"
         "-DLLAMA_USE_PREBUILT_UI=OFF"
       ];
     });
@@ -100,7 +87,7 @@ nariLlama = (pkgs.llama-cpp.override {
         jdk25_headless
         ghostscript
         jq
-        nariLlama
+        llamaCpp
         protobuf
         tcl
         asciinema

@@ -1,7 +1,6 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-gptel.el --- gptel configuration -*- lexical-binding: t; -*-
 
 (use-package gptel
-  :ensure nil
   :vc (:url "https://github.com/karthink/gptel")
   :defer t
   :preface
@@ -18,7 +17,7 @@
       (setq my-gptel--font-lock-suspended-p nil)
       (when (buffer-live-p (current-buffer))
         (font-lock-mode 1))))
-  
+
   (define-minor-mode gptel-performance-mode
     "Manage performance during asynchronous gptel generation."
     :init-value nil
@@ -36,26 +35,28 @@
 
   (defun my/set-gptel-default-model ()
     (if (executable-find "llama-server")
-        (setq-default gptel-backend my-localai-backend 
+        (setq-default gptel-backend my-localai-backend
                       gptel-model 'qwen-35b)
-      (setq-default gptel-backend my-gemini-backend 
+      (setq-default gptel-backend my-gemini-backend
                     gptel-model 'gemini-flash-lite-latest)))
 
   :custom
   (gptel-include-reasoning t)
-  ;; when using acher-agent-wire-buffer-mode t
+  ;; when using macher-agent-wire-buffer-mode t
   (gptel-include-tool-results nil)
   (gptel-track-media t)
 
   :hook
   ((org-mode . gptel-performance-mode)
-   (markdown-mode . gptel-performance-mode))
-  
+   (markdown-mode . gptel-performance-mode)
+   (markdown-ts-mode . gptel-performance-mode))
+
   :config
   (when (eq system-type 'android)
     (setq gptel-use-curl nil))
-  
+
   (add-to-list 'gptel-prompt-prefix-alist '(markdown-ts-mode . "### "))
+
   (defvar my-gemini-backend
     (gptel-make-gemini "Gemini"
       :key (gptel-api-key-from-auth-source "generativelanguage.googleapis.com")
@@ -69,13 +70,13 @@
       :stream t
       :key "dummy"
       :request-params '(:thinking :json-false)
-      :models '(
-                (qwen-35b
+      :models '((qwen-35b
                  :capabilities (media)
                  :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
                 (gemma4-e2b)
                 (qwen-27b))))
-  
+
   (my/set-gptel-default-model))
 
 (provide 'setup-gptel)
+;;; setup-gptel.el ends here

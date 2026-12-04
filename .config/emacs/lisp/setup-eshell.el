@@ -1,7 +1,7 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-eshell.el --- Eshell settings -*- lexical-binding: t; -*-
 
 (use-package eshell
-  :ensure nil
-  :after exec-path-from-shell)
+  :defer t)
 
 (provide 'setup-eshell)
+;;; setup-eshell.el ends here

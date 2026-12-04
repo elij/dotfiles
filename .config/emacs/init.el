@@ -1,7 +1,5 @@
 ;;; init.el --- Main initialisation -*- lexical-binding: t; -*-
 
-(setq gc-cons-threshold (* 128 1024 1024))
-
 (when (eq system-type 'android)
   (setq-default with-editor-emacsclient-executable
                 (expand-file-name
@@ -19,30 +17,23 @@
   (setq tool-bar-button-margin 32
         auto-resize-tool-bars t))
 
-(require 'package)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+;; Configure package.el lazily so startup never pulls in package.el or network code.
+(with-eval-after-load 'package
+  (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t))
 
-(unless (require 'use-package nil 'noerror)
-  (package-refresh-contents)
-  (package-install 'use-package)
-  (require 'use-package))
+;; Load only use-package-core (skipping bind-key, diminish, delight, and ensure).
+(require 'use-package-core)
 
-(setq use-package-always-ensure t)
-
-(run-with-idle-timer 2.0 nil
-                     (lambda ()
-                       (unless package-archive-contents
-                         (message "Fetching MELPA package archives in the background...")
-                         (package-refresh-contents t))))
+;; Load Custom settings once before setup-*.el modules run.
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (file-exists-p custom-file)
+  (load custom-file 'noerror 'nomessage))
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 
-(dolist (file (directory-files (expand-file-name "lisp" user-emacs-directory) t "^setup-.*\\.el$"))
+(dolist (file (directory-files (expand-file-name "lisp" user-emacs-directory)
+                               t "^setup-.*\\.el\\'"))
   (require (intern (file-name-base file))))
-
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold (* 2 1024 1024))))
 
 (put 'erase-buffer 'disabled nil)
 

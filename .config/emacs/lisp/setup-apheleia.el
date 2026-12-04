@@ -1,4 +1,4 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-apheleia.el --- Apheleia formatting -*- lexical-binding: t; -*-
 
 (use-package apheleia
   :defer t
@@ -13,5 +13,5 @@
                      (html-mode . prettier)))
     (setf (alist-get (car mapping) apheleia-mode-alist) (cdr mapping))))
 
-
 (provide 'setup-apheleia)
+;;; setup-apheleia.el ends here

@@ -1,9 +1,7 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-emacs.el --- Core Emacs defaults and theme -*- lexical-binding: t; -*-
 
 (use-package emacs
-  :ensure nil
   :custom
-  (gc-cons-threshold (* 2 1024 1024))
   (jit-lock-defer-time 0.25)
   (bidi-display-reordering nil)
   (bidi-paragraph-direction 'left-to-right)
@@ -13,18 +11,17 @@
   (tab-width 4)
   (standard-indent 4)
   :config
-  (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
-  (when (file-exists-p custom-file)
-    (load custom-file 'noerror))
-  
-  (load-theme 'tango-dark t)
-  
-  (add-hook 'emacs-startup-hook
-            (lambda ()
-              (let ((hook-start (current-time))
-                    (bg-active (face-background 'mode-line))
-                    (bg-inactive (face-background 'mode-line-inactive)))
-                (set-face-attribute 'mode-line nil :box `(:line-width 6 :color ,bg-active :style nil))
-                (set-face-attribute 'mode-line-inactive nil :box `(:line-width 6 :color ,bg-inactive :style nil))))))
+  (unless (memq 'tango-dark custom-enabled-themes)
+    (load-theme 'tango-dark t))
+
+  (let ((bg-active (face-background 'mode-line nil t))
+        (bg-inactive (face-background 'mode-line-inactive nil t)))
+    (when (stringp bg-active)
+      (set-face-attribute 'mode-line nil
+                          :box `(:line-width 6 :color ,bg-active :style nil)))
+    (when (stringp bg-inactive)
+      (set-face-attribute 'mode-line-inactive nil
+                          :box `(:line-width 6 :color ,bg-inactive :style nil)))))
 
 (provide 'setup-emacs)
+;;; setup-emacs.el ends here

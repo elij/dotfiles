@@ -1,7 +1,6 @@
-;; -*- lexical-binding: t; -*-
+;;; setup-pnotes.el --- PNotes workspace -*- lexical-binding: t; -*-
 
 (use-package pnotes
-  :ensure nil
   :vc (:url "https://github.com/elij/pnotes")
   :defer t
   :preface
@@ -21,3 +20,4 @@
   (keymap-set pnotes-command-map "l" #'my-pnotes-layout))
 
 (provide 'setup-pnotes)
+;;; setup-pnotes.el ends here
