@@ -46,12 +46,6 @@
   (macher-agent-harness-issue-log-file (expand-file-name "harness-issues.md" user-emacs-directory))
   (macher-agent-display-subagent-fn #'my/macher-show-agent-window)
   (macher-agent-hide-subagent-fn #'my/macher-hide-agent-window)
-  (macher-agent-max-context-chars
-   '((qwen-35b . 32768)
-     (gemini-flash-latest . 1000000)
-     (gemini-3.1-pro-preview . 1000000)
-     (gemini-flash-lite-latest . 1000000)
-     (nil . 2000000)))
   :config
   (macher-agent-install)
   (macher-agent-initialize-skills)

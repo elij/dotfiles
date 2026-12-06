@@ -72,9 +72,12 @@
       :request-params '(:thinking :json-false)
       :models '((qwen-35b
                  :capabilities (media)
-                 :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
-                (gemma4-e2b)
-                (qwen-27b))))
+                 :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp")
+                 :context-window 32.768)
+                (gemma4-e2b
+                 :context-window 2.048)
+                (qwen-27b
+                 :context-window 32.768))))
 
   (my/set-gptel-default-model))
 
