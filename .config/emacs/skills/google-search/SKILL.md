@@ -2,7 +2,7 @@
 name: google-search
 description: Grounds responses in live Google Search results via Gemini without local workspace tools.
 backend: Gemini
-model: gemini-flash-latest
+model: gemini-4-hydrogen
 exclusive: true
 disable-local-tools: true
 allowed-tools: [google_search]
