@@ -1,29 +1,33 @@
-;;; lean.el --- Lean4 proof tool -*- lexical-binding: t; -*-
+;;; lean.el --- Allow-listed Lean 4 CLI tool over the hydrated VFS -*- lexical-binding: t; -*-
+
+(require 'cl-lib)
+(require 'gptel)
+(require 'macher-agent-sandbox)
 
 (setq macher-agent-lean-tool
       (gptel-make-tool
        :name "lean"
-       :description "Run a lean4 proof inside the VFS."
+       :description "Run Lean 4 type-checking and proof verification inside the hydrated VFS without invoking a shell."
        :category "execution"
-       :args '((:name "target" :type "string" :description "The lean4 module or file target"))
+       :include nil
+       :args (macher-agent-sandbox-cli-args
+              :no-subcommand t
+              :args-required t
+              :args-desc "Lean 4 file target and optional read-only flags (for example [\"Main.lean\"] or [\"--version\"])."
+              :stdin nil)
        :async t
-       :function (lambda (callback target)
-                   (let ((thunk (funcall (get 'macher-agent-lean-tool 'ptc-function)
-                                         target)))
-                     (funcall thunk callback)))))
-
-(put 'macher-agent-lean-tool 'ptc-function
-     (lambda (target &optional context _root)
-       (let ((ctx (or context (current-buffer)))
-             (run-fn (if (fboundp 'macher-agent-vfs-run-in-sandbox)
-                         #'macher-agent-vfs-run-in-sandbox
-                       #'macher-agent-run-in-vfs-sandbox)))
-         (lambda (resolve)
-           (let ((cmd (format "lean %s </dev/null 2>&1" (shell-quote-argument target))))
-             (funcall
-              run-fn ctx cmd resolve
-              (lambda (code output)
-                (if (or (/= code 0)
-                        (string-match-p "\\(error:\\|No such file\\)" output))
-                    output
-                  (concat "SUCCESS: Lean proof ran.\n\n=== LEAN OUTPUT ===\n" output)))))))))
+       :function (macher-agent-sandbox-make-cli-function
+                  :command "lean"
+                  :subcommand-mode nil
+                  :validate-fn (lambda (_sub arg-list)
+                                 (cond
+                                  ((null arg-list) "Expected a Lean file target or '--version'.")
+                                  ((cl-some (lambda (a)
+                                              (or (string-prefix-p "-o" a)
+                                                  (string-prefix-p "-c" a)
+                                                  (string-prefix-p "--c=" a)
+                                                  (string-prefix-p "--bc=" a)
+                                                  (string-prefix-p "--plugin" a)))
+                                            arg-list)
+                                   "Disallowed lean output or plugin flag.")
+                                  (t nil))))))

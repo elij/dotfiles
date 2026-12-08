@@ -1,37 +1,58 @@
-;;; ruskel.el --- Rust skeleton generation tool -*- lexical-binding: t; -*-
+;;; ruskel.el --- Rust public API skeleton inspector over crates.io and VFS -*- lexical-binding: t; -*-
+
+(require 'cl-lib)
+(require 'gptel)
+(require 'macher-agent-sandbox)
 
 (setq macher-agent-ruskel-tool
       (gptel-make-tool
        :name "ruskel"
-       :description "Generate Rust skeleton/signatures for a given file or module inside the VFS."
-       :category "execution"
-       :args '((:name "target" :type "string" :description "The Rust module or file target to generate signatures for"))
+       :description "Inspect the exact public Rust API skeleton (modules, structs, fields, traits, functions) of a crates.io crate (for example [\"ical@0.11.0\"] or [\"--search\" \"Parser\" \"ical@0.11.0\"]) or a local module in the hydrated VFS without invoking a shell."
+       :category "perception"
+       :include nil
+       :args (macher-agent-sandbox-cli-args
+              :no-subcommand t
+              :args-required t
+              :args-desc "Target crate or Rust item path plus optional read-only flags (--list, --search QUERY, --private, --auto-impls, --all-features, --features FEATS, --bin NAME), for example [\"ical@0.11.0\"] or [\"--list\" \"ical@0.11.0\"]."
+              :stdin nil)
        :async t
-       :function (lambda (callback target)
-                   (let ((thunk (funcall (get 'macher-agent-ruskel-tool 'ptc-function)
-                                         target)))
-                     (funcall thunk callback)))))
-
-(put 'macher-agent-ruskel-tool 'ptc-function
-     (lambda (target &optional context _root)
-       (let ((ctx (or context (current-buffer)))
-             (run-fn (if (fboundp 'macher-agent-vfs-run-in-sandbox)
-                         #'macher-agent-vfs-run-in-sandbox
-                       #'macher-agent-run-in-vfs-sandbox)))
-         (lambda (resolve)
-           (let ((cmd (format
-                       (concat
-                        "toml=$(find . -name 'Cargo.toml' -print "
-                        "| awk '{print length($0), $0}' | sort -n | head -n1 | cut -d' ' -f2-); "
-                        "if [ -z \"$toml\" ]; then "
-                        "  echo 'ERROR: No Cargo.toml found. The workspace is empty or invalid.'; exit 1; "
-                        "fi; "
-                        "cd \"$(dirname \"$toml\")\" && ruskel %s </dev/null 2>&1")
-                       (shell-quote-argument target))))
-             (funcall
-              run-fn ctx cmd resolve
-              (lambda (code output)
-                (if (or (/= code 0)
-                        (string-match-p "\\(error:\\|ERROR:\\|No such file\\)" output))
-                    output
-                  (concat "SUCCESS: Rust skeleton generated.\n\n=== RUSKEL OUTPUT ===\n" output)))))))))
+       :function (macher-agent-sandbox-make-cli-function
+                  :command "ruskel"
+                  :subcommand-mode nil
+                  :base-args '("--color" "never" "--no-page" "--no-frontmatter")
+                  :max-output-chars 28000
+                  :timeout 60
+                  :validate-fn (lambda (_sub arg-list)
+                                 (let ((allowed-flags '("--list" "--private" "--auto-impls" "--all-features"
+                                                        "--no-default-features" "--offline" "--direct-match-only"
+                                                        "--search-case-sensitive" "--raw" "--version"))
+                                       (value-flags '("--search" "--search-spec" "--features" "--bin"))
+                                       (expect-val nil)
+                                       (bad nil))
+                                   (dolist (a arg-list)
+                                     (cond
+                                      (bad nil)
+                                      (expect-val (setq expect-val nil))
+                                      ((member a allowed-flags) nil)
+                                      ((member a value-flags) (setq expect-val t))
+                                      ((string-prefix-p "-" a)
+                                       (setq bad (format "Disallowed ruskel flag '%s'." a)))
+                                      ((not (string-match-p "\\`[A-Za-z0-9_@.:/-]+\\'" a))
+                                       (setq bad (format "Invalid ruskel target '%s'." a)))))
+                                   (cond
+                                    (bad bad)
+                                    (expect-val "Missing value for ruskel option.")
+                                    ((null arg-list) "Expected a ruskel target (for example 'ical@0.11.0').")
+                                    (t nil))))
+                  :resolve-dir-fn (lambda (sandbox-dir rel-cwd _sub)
+                                    (let ((base-dir (file-name-as-directory (expand-file-name rel-cwd sandbox-dir))))
+                                      (cond
+                                       ((not (file-directory-p base-dir)) nil)
+                                       ((or (file-exists-p (expand-file-name "Cargo.toml" base-dir))
+                                            (not (string= rel-cwd ".")))
+                                        base-dir)
+                                       (t
+                                        (let ((tomls (directory-files-recursively base-dir "\\`Cargo\\.toml\\'")))
+                                          (if (= (length tomls) 1)
+                                              (file-name-directory (car tomls))
+                                            base-dir)))))))))
