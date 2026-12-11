@@ -17,7 +17,7 @@
 (setq macher-agent-eshell-clear-tool
       (gptel-make-tool
        :name "eshell_clear"
-       :description "Clear scrollback output in an existing Eshell buffer in the agent's permitted scope by running `eshell/clear' with scrollback clearing enabled, preserving the active prompt and any running SSH or foreground session."
+       :description "Clear scrollback output in an existing Eshell buffer in the agent's permitted scope by running `eshell/clear' with scrollback clearing enabled, preserving the active prompt and any running SSH or foreground session. Clearly after reading the eshell is recommended to keep context concise."
        :category "execution"
        :args '((:name "buffer_name"
                       :type "string"
