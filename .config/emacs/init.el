@@ -5,17 +5,7 @@
                 (expand-file-name
                  (or (bound-and-true-p emacsclient-program-name)
                      "libemacsclient.so")
-                 exec-directory))
-  (tool-bar-mode 1)
-  (modifier-bar-mode 1)
-  (define-key secondary-tool-bar-map [spacer]
-              `(menu-item "" ignore :image
-                          ,(create-image (format "/* XPM */\nstatic char *s[]={\"60 1 1 1\",\" c None\",\"%60s\"};" "")
-                                         'xpm t)))
-  (add-to-list 'default-frame-alist '(tool-bar-position . bottom))
-  (set-frame-parameter nil 'tool-bar-position 'bottom)
-  (setq tool-bar-button-margin 32
-        auto-resize-tool-bars t))
+                 exec-directory)))
 
 ;; Configure package.el lazily so startup never pulls in package.el or network code.
 (with-eval-after-load 'package
