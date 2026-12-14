@@ -41,6 +41,7 @@
               run-fn ctx cmd resolve
               (lambda (code output)
                 (if (or (/= code 0)
-                        (string-match-p "\\([1-9][0-9]* failed\\|FAILED\\|Error:\\)" output))
-                    output
+                        (let ((case-fold-search nil))
+                          (string-match-p "\\([1-9][0-9]* failed\\|FAILED\\|Error:\\)" output)))
+                    (concat "ERROR: FAILED — Buttercup tests failed.\n\n=== TEST OUTPUT ===\n" output)
                   (concat "SUCCESS: The tests ran perfectly with no errors.\n\n=== TEST OUTPUT ===\n" output)))))))))
