@@ -1,10 +1,17 @@
 ;;; setup-markdown-ts-mode.el --- Tree-sitter Markdown mode -*- lexical-binding: t; -*-
 
-(defalias 'markdown-mode #'markdown-ts-mode)
+(if (and (fboundp 'treesit-language-available-p)
+         (treesit-language-available-p 'markdown)
+         (treesit-language-available-p 'markdown-inline))
+    (progn
+      (defalias 'markdown-mode #'markdown-ts-mode)
+      (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-ts-mode)))
+  (when (fboundp 'markdown-mode)
+    (add-to-list 'major-mode-remap-alist '(markdown-ts-mode . markdown-mode))
+    (add-to-list 'auto-mode-alist '("\\.md\\'" . markdown-mode))))
 
 (use-package markdown-ts-mode
   :defer t
-  :mode ("\\.md\\'" . markdown-ts-mode)
   :preface
   (defun my/pandoc-preprocess-mermaid (begin end output-buffer)
     (let ((input-text (buffer-substring-no-properties begin end)))

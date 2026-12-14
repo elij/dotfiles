@@ -14,14 +14,15 @@
   (unless (memq 'tango-dark custom-enabled-themes)
     (load-theme 'tango-dark t))
 
-  (let ((bg-active (face-background 'mode-line nil t))
-        (bg-inactive (face-background 'mode-line-inactive nil t)))
-    (when (stringp bg-active)
-      (set-face-attribute 'mode-line nil
-                          :box `(:line-width 6 :color ,bg-active :style nil)))
-    (when (stringp bg-inactive)
-      (set-face-attribute 'mode-line-inactive nil
-                          :box `(:line-width 6 :color ,bg-inactive :style nil)))))
+  (when (display-graphic-p)
+    (let ((bg-active (face-background 'mode-line nil t))
+          (bg-inactive (face-background 'mode-line-inactive nil t)))
+      (when (stringp bg-active)
+        (set-face-attribute 'mode-line nil
+                            :box `(:line-width 6 :color ,bg-active :style nil)))
+      (when (stringp bg-inactive)
+        (set-face-attribute 'mode-line-inactive nil
+                            :box `(:line-width 6 :color ,bg-inactive :style nil))))))
 
 (provide 'setup-emacs)
 ;;; setup-emacs.el ends here
