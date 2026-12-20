@@ -107,6 +107,8 @@
         zig
         esptool
         pass
+        tlaplus18
+        lima
       ];
 
       pathsToLink = [ "/bin" "/share" "/Applications" ];
